@@ -1,0 +1,17 @@
+{
+    "name": "Java Web Lab",
+    "build": { "dockerfile": "../Dockerfile" },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "vscjava.vscode-java-pack",
+                "vscjava.vscode-java-debug",
+                "vscjava.vscode-maven",
+                "adashen.vscode-tomcat"
+            ]
+        }
+    },
+    "remoteUser": "root",
+    // Este comando compila y despliega automáticamente al abrir el contenedor
+    "postCreateCommand": "mvn clean package && cp target/app.war /usr/local/tomcat/webapps/ROOT.war"
+}

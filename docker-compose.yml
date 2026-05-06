@@ -1,0 +1,48 @@
+services:
+
+  tomcat:
+    build: .
+    container_name: javaweb-tomcat
+    ports:
+      - "8080:8080"
+      - "5005:5005"
+    environment:
+      JPDA_ADDRESS: "*:5005"
+      # JPDA_TRANSPORT: dt_socket
+    command: ["catalina.sh", "jpda", "run"]
+    volumes:
+      # Sincroniza JSPs y HTML al instante
+      - ./src/main/webapp:/usr/local/tomcat/webapps/Web2022
+      # Sincroniza los .class compilados por VS Code
+      - ./target/classes:/usr/local/tomcat/webapps/Web2022/WEB-INF/classes
+      - ./target/app/WEB-INF/lib:/usr/local/tomcat/webapps/Web2022/WEB-INF/lib
+    
+    depends_on:
+      - mariadb
+
+  mariadb:
+    image: mariadb:11
+    container_name: javaweb-mariadb
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: web2022
+      MYSQL_USER: webuser
+      MYSQL_PASSWORD: webpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql-data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: javaweb-phpmyadmin
+    restart: always
+    ports:
+      - "8090:80"
+    environment:
+      PMA_HOST: mariadb
+      MYSQL_ROOT_PASSWORD: root
+volumes:
+  mysql-data:
